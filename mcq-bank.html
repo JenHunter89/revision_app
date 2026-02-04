@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Medical MCQ Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-hover: #252542;
+            --primary: #6c63ff;
+            --primary-light: #8b85ff;
+            --correct: #10b981;
+            --correct-bg: rgba(16, 185, 129, 0.15);
+            --incorrect: #ef4444;
+            --incorrect-bg: rgba(239, 68, 68, 0.15);
+            --text: #f1f1f1;
+            --text-muted: #9ca3af;
+            --border: #2d2d4a;
+            --radius: 12px;
+        }
+        
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 15, 26, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: none;
+        }
+        
+        .back-btn.visible {
+            display: block;
+        }
+        
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .progress-pill {
+            background: var(--bg-card);
+            padding: 0.4rem 0.8rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: none;
+        }
+        
+        .progress-pill.visible {
+            display: block;
+        }
+        
+        /* Main container */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            padding-bottom: 100px;
+        }
+        
+        /* File loader screen */
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* File loader */
+        .file-loader {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+        
+        .file-loader-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .file-loader h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .file-loader p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+        
+        .file-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .file-input-group {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .file-input-group:hover {
+            border-color: var(--primary);
+            background: var(--bg-hover);
+        }
+        
+        .file-input-group.loaded {
+            border-color: var(--correct);
+            border-style: solid;
+        }
+        
+        .file-input-group input {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .file-input-icon {
+            font-size: 1.5rem;
+        }
+        
+        .file-input-text {
+            text-align: left;
+        }
+        
+        .file-input-text strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+        
+        .file-input-text span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .load-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+        
+        .load-btn:hover {
+            background: var(--primary-light);
+        }
+        
+        .load-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Selection screens */
+        .selection-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .selection-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .selection-card:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+        
+        .selection-card-content h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .selection-card-content span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .selection-card-arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+        
+        .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .section-title:first-child {
+            margin-top: 0;
+        }
+        
+        /* Question screen */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .question-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .question-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .question-stem {
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stem-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stem-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .option {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: var(--bg-hover);
+        }
+        
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--bg-hover);
+        }
+        
+        .option.correct {
+            border-color: var(--correct);
+            background: var(--correct-bg);
+        }
+        
+        .option.incorrect {
+            border-color: var(--incorrect);
+            background: var(--incorrect-bg);
+        }
+        
+        .option.disabled {
+            cursor: default;
+        }
+        
+        .option.disabled:not(.correct):not(.incorrect):not(.was-correct) {
+            opacity: 0.5;
+        }
+        
+        .option.was-correct {
+            border-color: var(--correct);
+            border-style: dashed;
+        }
+        
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .option.correct .option-letter {
+            background: var(--correct);
+            color: white;
+        }
+        
+        .option.incorrect .option-letter {
+            background: var(--incorrect);
+            color: white;
+        }
+        
+        .option.was-correct .option-letter {
+            background: var(--correct);
+            color: white;
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+        
+        /* Rationale */
+        .rationale {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+        
+        .rationale.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .rationale-header {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .rationale-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+        }
+        
+        .rationale-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .rationale-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        
+        .references {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .references-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Stats bar */
+        .stats-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: none;
+        }
+        
+        .stats-bar.visible {
+            display: block;
+        }
+        
+        .stats-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stats-progress {
+            flex: 1;
+            margin-right: 1.5rem;
+        }
+        
+        .stats-progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stats-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--correct), var(--primary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .stats-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .stats-score {
+            text-align: right;
+        }
+        
+        .stats-score-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .stats-score-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        /* Image modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--bg-card);
+            border: none;
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Loading state */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Summary screen */
+        .summary {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .summary-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .summary-score {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-label {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        
+        .summary-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+        
+        .summary-stat {
+            text-align: center;
+        }
+        
+        .summary-stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        
+        .summary-stat-number.correct { color: var(--correct); }
+        .summary-stat-number.incorrect { color: var(--incorrect); }
+        
+        .summary-stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .summary-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .summary-btn {
+            padding: 1rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .summary-btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        .summary-btn-primary:hover {
+            background: var(--primary-light);
+        }
+        
+        .summary-btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .summary-btn-secondary:hover {
+            background: var(--bg-card);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+        <div class="header-title" id="headerTitle">Medical MCQ Bank</div>
+        <div class="progress-pill" id="progressPill">1/20</div>
+    </header>
+    
+    <main>
+        <!-- File Loader Screen -->
+        <div class="screen active" id="loaderScreen">
+            <div class="file-loader">
+                <div class="file-loader-icon">📚</div>
+                <h2>Medical MCQ Bank</h2>
+                <p>Load your question bank CSV and image folder to get started</p>
+                
+                <div class="file-inputs">
+                    <div class="file-input-group" id="csvGroup" onclick="document.getElementById('csvInput').click()">
+                        <input type="file" id="csvInput" accept=".csv" onchange="handleCSV(this)">
+                        <label class="file-input-label">
+                            <span class="file-input-icon">📄</span>
+                            <div class="file-input-text">
+                                <strong id="csvLabel">Select questions.csv</strong>
+                                <span>Your question bank file</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="file-input-group" id="folderGroup" onclick="document.getElementById('folderInput').click()">
+                        <input type="file" id="folderInput" webkitdirectory multiple onchange="handleFolder(this)">
+                        <label class="file-input-label">
+                            <span class="file-input-icon">📁</span>
+                            <div class="file-input-text">
+                                <strong id="folderLabel">Select image folder</strong>
+                                <span>Folder containing all images</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <button class="load-btn" id="loadBtn" onclick="loadQuestions()" disabled>Load Questions</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Textbook Selection Screen -->
+        <div class="screen" id="textbookScreen">
+            <div class="section-title">Select Textbook</div>
+            <div class="selection-grid" id="textbookList"></div>
+        </div>
+        
+        <!-- Category Selection Screen -->
+        <div class="screen" id="categoryScreen">
+            <div class="section-title" id="categoryTitle">Select Category</div>
+            <div class="selection-grid" id="categoryList"></div>
+        </div>
+        
+        <!-- Question Screen -->
+        <div class="screen" id="questionScreen">
+            <div class="question-header">
+                <div class="question-meta" id="questionMeta">Chapter 101 • Question 1</div>
+                <div class="question-nav">
+                    <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">←</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">→</button>
+                </div>
+            </div>
+            
+            <div class="question-stem" id="questionStem"></div>
+            <div class="stem-images" id="stemImages"></div>
+            <div class="options" id="optionsContainer"></div>
+            
+            <div class="rationale" id="rationale">
+                <div class="rationale-header">Explanation</div>
+                <div class="rationale-text" id="rationaleText"></div>
+                <div class="rationale-images" id="rationaleImages"></div>
+                <div class="references" id="references">
+                    <div class="references-title">References</div>
+                    <div id="referencesText"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Screen -->
+        <div class="screen" id="summaryScreen">
+            <div class="summary">
+                <div class="summary-icon" id="summaryIcon">🎉</div>
+                <div class="summary-score" id="summaryScore">85%</div>
+                <div class="summary-label">Quiz Complete</div>
+                
+                <div class="summary-stats">
+                    <div class="summary-stat">
+                        <div class="summary-stat-number correct" id="summaryCorrect">17</div>
+                        <div class="summary-stat-label">Correct</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-number incorrect" id="summaryIncorrect">3</div>
+                        <div class="summary-stat-label">Incorrect</div>
+                    </div>
+                </div>
+                
+                <div class="summary-actions">
+                    <button class="summary-btn summary-btn-primary" onclick="reviewQuestions()">Review Answers</button>
+                    <button class="summary-btn summary-btn-secondary" onclick="goToCategories()">Choose Another Category</button>
+                    <button class="summary-btn summary-btn-secondary" onclick="goToTextbooks()">Choose Another Textbook</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <div class="stats-bar" id="statsBar">
+        <div class="stats-content">
+            <div class="stats-progress">
+                <div class="stats-progress-bar">
+                    <div class="stats-progress-fill" id="statsProgressFill"></div>
+                </div>
+                <div class="stats-text" id="statsText">0 of 20 answered</div>
+            </div>
+            <div class="stats-score">
+                <div class="stats-score-number" id="statsScore">0%</div>
+                <div class="stats-score-label">Score</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal" onclick="closeModal()">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <img id="modalImage" src="" alt="Enlarged image">
+    </div>
+    
+    <script>
+        // State
+        let csvFile = null;
+        let imageFiles = {};
+        let allQuestions = [];
+        let textbooks = {};
+        let selectedTextbook = null;
+        let selectedCategory = null;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let answers = {};
+        let score = 0;
+        let reviewMode = false;
+        
+        // File handling
+        function handleCSV(input) {
+            if (input.files.length > 0) {
+                csvFile = input.files[0];
+                document.getElementById('csvLabel').textContent = csvFile.name;
+                document.getElementById('csvGroup').classList.add('loaded');
+                checkLoadReady();
+            }
+        }
+        
+        function handleFolder(input) {
+            if (input.files.length > 0) {
+                imageFiles = {};
+                for (let file of input.files) {
+                    // Normalize path separators and store by filename
+                    const path = file.webkitRelativePath.replace(/\\/g, '/');
+                    const parts = path.split('/');
+                    // Store with just the relative path from the images folder
+                    if (parts.length >= 2) {
+                        const relativePath = parts.slice(1).join('/');
+                        imageFiles[relativePath] = file;
+                        // Also store with folder/filename for different path formats
+                        const folderAndFile = parts.slice(-2).join('/');
+                        imageFiles[folderAndFile] = file;
+                    }
+                    // Also store by just filename for fallback
+                    imageFiles[file.name] = file;
+                }
+                document.getElementById('folderLabel').textContent = `${input.files.length} files loaded`;
+                document.getElementById('folderGroup').classList.add('loaded');
+                checkLoadReady();
+            }
+        }
+        
+        function checkLoadReady() {
+            document.getElementById('loadBtn').disabled = !csvFile;
+        }
+        
+        function loadQuestions() {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                parseCSV(e.target.result);
+                organizeQuestions();
+                showScreen('textbookScreen');
+                renderTextbooks();
+            };
+            reader.readAsText(csvFile);
+        }
+        
+        function parseCSV(text) {
+            // Handle BOM
+            if (text.charCodeAt(0) === 0xFEFF) {
+                text = text.slice(1);
+            }
+            
+            const lines = [];
+            let currentLine = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                    currentLine += char;
+                } else if ((char === '\n' || char === '\r') && !inQuotes) {
+                    if (currentLine.trim()) {
+                        lines.push(currentLine);
+                    }
+                    currentLine = '';
+                    // Skip \r\n
+                    if (char === '\r' && text[i + 1] === '\n') {
+                        i++;
+                    }
+                } else {
+                    currentLine += char;
+                }
+            }
+            if (currentLine.trim()) {
+                lines.push(currentLine);
+            }
+            
+            const headers = parseCSVLine(lines[0]);
+            allQuestions = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                if (values.length >= headers.length) {
+                    const row = {};
+                    headers.forEach((h, idx) => {
+                        row[h.trim()] = values[idx] ? values[idx].trim() : '';
+                    });
+                    if (row.question_stem && row.corr_ans) {
+                        allQuestions.push(row);
+                    }
+                }
+            }
+        }
+        
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current);
+            return result;
+        }
+        
+        function organizeQuestions() {
+            textbooks = {};
+            
+            allQuestions.forEach(q => {
+                const tb = q.textbook || 'Unknown';
+                const cat = q.category ? q.category.trim() : 'Uncategorized';
+                
+                if (!textbooks[tb]) {
+                    textbooks[tb] = { categories: {}, totalQuestions: 0 };
+                }
+                
+                if (!textbooks[tb].categories[cat]) {
+                    textbooks[tb].categories[cat] = [];
+                }
+                
+                textbooks[tb].categories[cat].push(q);
+                textbooks[tb].totalQuestions++;
+            });
+        }
+        
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            const backBtn = document.getElementById('backBtn');
+            const progressPill = document.getElementById('progressPill');
+            const statsBar = document.getElementById('statsBar');
+            
+            backBtn.classList.remove('visible');
+            progressPill.classList.remove('visible');
+            statsBar.classList.remove('visible');
+            
+            if (screenId === 'categoryScreen') {
+                backBtn.classList.add('visible');
+                document.getElementById('headerTitle').textContent = selectedTextbook;
+            } else if (screenId === 'questionScreen') {
+                backBtn.classList.add('visible');
+                progressPill.classList.add('visible');
+                statsBar.classList.add('visible');
+                document.getElementById('headerTitle').textContent = selectedCategory;
+            } else if (screenId === 'summaryScreen') {
+                backBtn.classList.add('visible');
+                document.getElementById('headerTitle').textContent = 'Results';
+            } else if (screenId === 'textbookScreen') {
+                document.getElementById('headerTitle').textContent = 'Medical MCQ Bank';
+            }
+        }
+        
+        function goBack() {
+            const currentScreen = document.querySelector('.screen.active').id;
+            
+            if (currentScreen === 'categoryScreen') {
+                showScreen('textbookScreen');
+            } else if (currentScreen === 'questionScreen') {
+                if (reviewMode) {
+                    showScreen('summaryScreen');
+                } else {
+                    showScreen('categoryScreen');
+                }
+            } else if (currentScreen === 'summaryScreen') {
+                showScreen('categoryScreen');
+            }
+        }
+        
+        // Rendering
+        function renderTextbooks() {
+            const container = document.getElementById('textbookList');
+            container.innerHTML = '';
+            
+            // Sort textbooks
+            const sortedTextbooks = Object.keys(textbooks).sort();
+            
+            sortedTextbooks.forEach(tb => {
+                const card = document.createElement('div');
+                card.className = 'selection-card';
+                card.onclick = () => selectTextbook(tb);
+                
+                const catCount = Object.keys(textbooks[tb].categories).length;
+                
+                card.innerHTML = `
+                    <div class="selection-card-content">
+                        <h3>${tb}</h3>
+                        <span>${textbooks[tb].totalQuestions} questions • ${catCount} categories</span>
+                    </div>
+                    <span class="selection-card-arrow">→</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function selectTextbook(tb) {
+            selectedTextbook = tb;
+            showScreen('categoryScreen');
+            renderCategories();
+        }
+        
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            container.innerHTML = '';
+            
+            document.getElementById('categoryTitle').textContent = `Categories in ${selectedTextbook}`;
+            
+            const categories = textbooks[selectedTextbook].categories;
+            const sortedCategories = Object.keys(categories).sort();
+            
+            sortedCategories.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = 'selection-card';
+                card.onclick = () => selectCategory(cat);
+                
+                card.innerHTML = `
+                    <div class="selection-card-content">
+                        <h3>${cat}</h3>
+                        <span>${categories[cat].length} questions</span>
+                    </div>
+                    <span class="selection-card-arrow">→</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            currentQuestions = textbooks[selectedTextbook].categories[cat];
+            currentIndex = 0;
+            answers = {};
+            score = 0;
+            reviewMode = false;
+            
+            showScreen('questionScreen');
+            renderQuestion();
+        }
+        
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            
+            // Update progress
+            document.getElementById('progressPill').textContent = `${currentIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('questionMeta').textContent = `Chapter ${q.chapter_number} • Question ${q.question_number}`;
+            
+            // Navigation buttons
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === currentQuestions.length - 1 && !answers[currentIndex];
+            
+            // Question stem
+            document.getElementById('questionStem').textContent = q.question_stem;
+            
+            // Stem images
+            const stemImagesContainer = document.getElementById('stemImages');
+            stemImagesContainer.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const imgPath = q[`stem_img${i}`];
+                if (imgPath && imgPath.trim()) {
+                    const img = createImage(imgPath.trim());
+                    if (img) {
+                        stemImagesContainer.appendChild(img);
+                    }
+                }
+            }
+            
+            // Options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const answered = answers[currentIndex] !== undefined;
+            
+            optionLetters.forEach((letter, idx) => {
+                const optionText = q[`ans_${letter.toLowerCase()}`];
+                if (optionText && optionText.trim()) {
+                    const isCorrect = q.corr_ans.toUpperCase() === letter;
+                    const isSelected = answers[currentIndex] === letter;
+                    
+                    const option = document.createElement('div');
+                    option.className = 'option';
+                    
+                    if (answered) {
+                        option.classList.add('disabled');
+                        if (isSelected && !isCorrect) {
+                            option.classList.add('incorrect');
+                        }
+                        if (isCorrect) {
+                            if (isSelected) {
+                                option.classList.add('correct');
+                            } else {
+                                option.classList.add('was-correct');
+                            }
+                        }
+                    }
+                    
+                    option.innerHTML = `
+                        <span class="option-letter">${letter}</span>
+                        <span class="option-text">${optionText}</span>
+                    `;
+                    
+                    if (!answered) {
+                        option.onclick = () => selectAnswer(letter);
+                    }
+                    
+                    optionsContainer.appendChild(option);
+                }
+            });
+            
+            // Rationale
+            const rationaleEl = document.getElementById('rationale');
+            if (answered) {
+                rationaleEl.classList.add('show');
+                document.getElementById('rationaleText').textContent = q.rationale || 'No explanation provided.';
+                
+                // Rationale images
+                const ratImagesContainer = document.getElementById('rationaleImages');
+                ratImagesContainer.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const imgPath = q[`rat_img${i}`];
+                    if (imgPath && imgPath.trim()) {
+                        const img = createImage(imgPath.trim(), 'rationale-image');
+                        if (img) {
+                            ratImagesContainer.appendChild(img);
+                        }
+                    }
+                }
+                
+                // References
+                const refsEl = document.getElementById('references');
+                if (q.references && q.references.trim()) {
+                    refsEl.style.display = 'block';
+                    document.getElementById('referencesText').textContent = q.references;
+                } else {
+                    refsEl.style.display = 'none';
+                }
+            } else {
+                rationaleEl.classList.remove('show');
+            }
+            
+            // Stats
+            updateStats();
+        }
+        
+        function createImage(path, className = 'stem-image') {
+            // Normalize path
+            const normalizedPath = path.replace(/\\/g, '/');
+            
+            // Try to find the image file
+            let file = imageFiles[normalizedPath] || 
+                       imageFiles[normalizedPath.split('/').slice(-2).join('/')] ||
+                       imageFiles[normalizedPath.split('/').pop()];
+            
+            if (file) {
+                const img = document.createElement('img');
+                img.className = className;
+                img.src = URL.createObjectURL(file);
+                img.onclick = (e) => {
+                    e.stopPropagation();
+                    openModal(img.src);
+                };
+                return img;
+            }
+            return null;
+        }
+        
+        function selectAnswer(letter) {
+            const q = currentQuestions[currentIndex];
+            const isCorrect = q.corr_ans.toUpperCase() === letter.toUpperCase();
+            
+            answers[currentIndex] = letter;
+            if (isCorrect) score++;
+            
+            renderQuestion();
+            
+            // Check if quiz complete
+            if (Object.keys(answers).length === currentQuestions.length) {
+                setTimeout(() => {
+                    showSummary();
+                }, 1500);
+            }
+        }
+        
+        function updateStats() {
+            const answered = Object.keys(answers).length;
+            const total = currentQuestions.length;
+            const percent = answered > 0 ? Math.round((score / answered) * 100) : 0;
+            
+            document.getElementById('statsProgressFill').style.width = `${(answered / total) * 100}%`;
+            document.getElementById('statsText').textContent = `${answered} of ${total} answered`;
+            document.getElementById('statsScore').textContent = `${percent}%`;
+        }
+        
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+        
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+        
+        function showSummary() {
+            const total = currentQuestions.length;
+            const percent = Math.round((score / total) * 100);
+            
+            document.getElementById('summaryScore').textContent = `${percent}%`;
+            document.getElementById('summaryCorrect').textContent = score;
+            document.getElementById('summaryIncorrect').textContent = total - score;
+            
+            // Set icon based on score
+            let icon = '🎉';
+            if (percent < 50) icon = '📚';
+            else if (percent < 70) icon = '💪';
+            else if (percent < 90) icon = '👏';
+            document.getElementById('summaryIcon').textContent = icon;
+            
+            showScreen('summaryScreen');
+        }
+        
+        function reviewQuestions() {
+            reviewMode = true;
+            currentIndex = 0;
+            showScreen('questionScreen');
+            renderQuestion();
+        }
+        
+        function goToCategories() {
+            showScreen('categoryScreen');
+        }
+        
+        function goToTextbooks() {
+            showScreen('textbookScreen');
+        }
+        
+        // Modal
+        function openModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (document.querySelector('#questionScreen.active')) {
+                if (e.key === 'ArrowLeft') prevQuestion();
+                if (e.key === 'ArrowRight') nextQuestion();
+                if (e.key >= 'a' && e.key <= 'f' && !answers[currentIndex]) {
+                    const letter = e.key.toUpperCase();
+                    const q = currentQuestions[currentIndex];
+                    if (q[`ans_${letter.toLowerCase()}`]) {
+                        selectAnswer(letter);
+                    }
+                }
+            }
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
